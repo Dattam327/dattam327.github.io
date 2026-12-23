@@ -3,7 +3,7 @@ export const site = {
   name: "Datta Mullapudi",
   school: "Texas A&M University",
   major: "Mechatronics Engineering",
-  degree: "B.S. Multidisciplinary Engineering Technology, Mechatronics concentration",
+  degree: "B.S. Multidisciplinary Engineering Technology, Mechatronics Track",
   graduation: "December 2027",
   tagline: "I design mechanical systems and build the software and test equipment used to verify them.",
   seeking: "Seeking Summer 2027 engineering internships",
