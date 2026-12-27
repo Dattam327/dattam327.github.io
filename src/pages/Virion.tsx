@@ -90,7 +90,7 @@ export default function Virion() {
       <ProjectHead
         title="Virion v2"
         line="A 1 m underwater vehicle I designed in Autodesk Fusion. Every part comes from one parametric build script run through Fusion MCP; I then checked it for collisions, trim, pressure and drag."
-        facts={[["Status", "Designed and simulated, not built yet"], ["Tools", "Fusion, OpenFOAM, Python"], ["Depth rating", "20 m (calculated)"], ["Mass", "19.68 kg (calculated)"]]}
+        facts={[["Status", "Designed and simulated"], ["Tools", "Fusion, OpenFOAM, Python"], ["Depth rating", "20 m (calculated)"], ["Mass", "19.68 kg (calculated)"]]}
         links={[{ href: "https://github.com/Dattam327/virion", label: "Repository" }]}
       />
       <div className="wrap">
@@ -164,14 +164,8 @@ export default function Virion() {
         </div>
       </Block>
 
-      <Block title="What it can't do yet">
-        <p>It hasn't been built, so nothing on this page is a test result. It also can't navigate on its own: GPS doesn't work underwater, so long-range autonomy would need a DVL or acoustic positioning. Before claiming any depth, the plan is:</p>
-        <ol className="steps">
-          <li>Vacuum leak test through the vent at −0.5 bar for 15 minutes.</li>
-          <li>Pressure test to 1.5x design depth, a 30 m equivalent.</li>
-          <li>Pool trim, then depth and heading hold on the tether.</li>
-          <li>3D CFD with the thrusters and skids, then a tow or coast-down test to check the drag numbers.</li>
-        </ol>
+      <Block title="Next tests">
+        <p>Leak test, pressure test to 1.5x design depth, pool trials, and a 3D CFD run with the thrusters and skids.</p>
       </Block>
     </Page>
   );

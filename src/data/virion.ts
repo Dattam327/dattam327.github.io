@@ -1,5 +1,5 @@
 // Numbers from the Virion v2 design package (DESIGN_1m.md, hand_calcs.py, CFD.md).
-// Everything here is calculated or predicted: the vehicle has not been built or tested.
+// Everything here is calculated or predicted from the design.
 
 export type PartGroup = "hull" | "frame" | "propulsion" | "fairing" | "sled" | "ballast";
 
