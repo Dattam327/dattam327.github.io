@@ -2,10 +2,13 @@
 // It is not the original SolidWorks assembly. Joints turn about the axes in parts_and_joints.json (all about +X).
 // The run replays the pick-and-place timeline from the 3D Builds model's "Shelve a block" scene as keyframed
 // motion (no physics here), in a stand-in course scene.
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { Warehouse } from "./Warehouse";
+import { FLOOR_PARTS, partCount, type FloorPart } from "../data/floor-parts";
 import { suspend } from "suspend-react";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import modelUrl from "../assets/floor_robot.glb?url";
@@ -73,50 +76,33 @@ function poseAt(t: number): Pose {
   return p;
 }
 
-// The shelf from that scene (model mm): top board 420 x 300 x 18 at z 111, two sides.
+// The shelf from that scene (model mm): top board 420 x 300 x 18 at z 111, two sides; top at 120 mm.
 const SHELF_AT: V3 = [13.5, -790, 0];
 const SHELF_TOP = 120;
 
-function Shelf() {
-  return (
-    <group position={SHELF_AT}>
-      <mesh position={[0, 0, 111]} castShadow receiveShadow><boxGeometry args={[420, 300, 18]} /><meshStandardMaterial color="#b8875a" roughness={0.8} /></mesh>
-      <mesh position={[-201, 0, 51]} castShadow receiveShadow><boxGeometry args={[18, 300, 102]} /><meshStandardMaterial color="#a87a50" roughness={0.8} /></mesh>
-      <mesh position={[201, 0, 51]} castShadow receiveShadow><boxGeometry args={[18, 300, 102]} /><meshStandardMaterial color="#a87a50" roughness={0.8} /></mesh>
-    </group>
-  );
+// Image-based lighting from three's procedural room, so the metal parts have something to reflect.
+function Lighting() {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = env;
+    scene.environmentIntensity = 0.35;
+    return () => { scene.environment = null; env.dispose(); pmrem.dispose(); };
+  }, [gl, scene]);
+  return null;
 }
 
-// A stand-in for the course: concrete floor, low white walls with yellow rails (the camera side is left open), bins along the back.
-function Course() {
-  const walls: { at: V3; size: V3 }[] = [
-    { at: [470, -250, 150], size: [24, 1700, 300] },
-    { at: [0, -1100, 150], size: [964, 24, 300] },
-  ];
-  return (
-    <group>
-      <mesh position={[0, -250, -1]} receiveShadow><planeGeometry args={[6000, 6000]} /><meshStandardMaterial color="#8e8e8b" roughness={0.95} /></mesh>
-      {walls.map((w, i) => (
-        <group key={i}>
-          <mesh position={w.at} castShadow receiveShadow><boxGeometry args={w.size} /><meshStandardMaterial color="#f1f0ec" roughness={0.7} /></mesh>
-          <mesh position={[w.at[0], w.at[1], 2 * w.at[2] + 14]} castShadow>
-            <boxGeometry args={[Math.max(w.size[0], 30), Math.max(w.size[1], 30), 28]} />
-            <meshStandardMaterial color="#e8c21c" roughness={0.5} />
-          </mesh>
-        </group>
-      ))}
-      {[-700, -350, 0, 350, 700].map((x, i) => (
-        <mesh key={x} position={[x, -1500, 120 + (i % 2) * 120]} castShadow>
-          <boxGeometry args={[320, 420, 240 + (i % 2) * 240]} />
-          <meshStandardMaterial color="#2448b8" roughness={0.5} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
+type Mode = "run" | "hand" | "parts";
+interface Live { mode: Mode; t: number; pose: Pose; drag: THREE.Vector2; highlight: string[] | null }
 
-function Scene({ getPose, getT }: { getPose: () => Pose | null; getT: () => number | null }) {
+function Scene({ live, onSizes, onDragging }: {
+  live: React.MutableRefObject<Live>;
+  onSizes: (s: Record<string, [number, number, number]>) => void;
+  onDragging: (d: boolean) => void;
+}) {
   const scene = suspend(() => loadScene(modelUrl), ["floor-robot", modelUrl]);
+  const controls = useThree((s) => s.controls) as unknown as { enabled: boolean } | null;
   const built = useMemo(() => {
     const src = scene.clone(true);
     const robot = new THREE.Group();
@@ -135,8 +121,26 @@ function Scene({ getPose, getT }: { getPose: () => Pose | null; getT: () => numb
     const home: Record<string, THREE.Group> = {};
     for (const c of CHAIN) for (const p of c.parts) home[p] = holders[c.joint]!;
     let block: THREE.Object3D | null = null;
+    const meshes: Record<string, THREE.Mesh[]> = {};
+    const sizes: Record<string, [number, number, number]> = {};
     for (const child of [...src.children]) {
-      child.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      const list: THREE.Mesh[] = [];
+      const box = new THREE.Box3();
+      child.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        m.castShadow = true;
+        m.receiveShadow = true;
+        const mat = (m.material as THREE.MeshStandardMaterial).clone(); // own material, so one part can be highlighted
+        mat.userData.base = { color: mat.color.clone(), opacity: mat.opacity };
+        m.material = mat;
+        m.geometry.computeBoundingBox();
+        box.union(m.geometry.boundingBox!);
+        list.push(m);
+      });
+      meshes[child.name] = list;
+      const sz = box.getSize(new THREE.Vector3()).multiply(child.scale);
+      sizes[child.name] = [sz.x, sz.y, sz.z].map((v) => Math.round(v * 10) / 10).sort((x, y) => y - x) as [number, number, number];
       if (child.name === "block") { block = child; continue; }
       (home[child.name] ?? robot).add(child);
     }
@@ -147,8 +151,10 @@ function Scene({ getPose, getT }: { getPose: () => Pose | null; getT: () => numb
       blockRest = b.matrix.clone();
       b.matrixAutoUpdate = false;
     }
-    return { robot, pivots, holders, block: block as THREE.Object3D | null, blockRest, gripOffset: null as THREE.Matrix4 | null, releaseMatrix: null as THREE.Matrix4 | null };
+    return { robot, pivots, holders, meshes, sizes, block: block as THREE.Object3D | null, blockRest, gripOffset: null as THREE.Matrix4 | null, releaseMatrix: null as THREE.Matrix4 | null };
   }, [scene]);
+
+  useEffect(() => onSizes(built.sizes), [built]);
 
   // Model coordinates throughout (mm, Z up). The robot group moves in -Y as the wheels roll.
   const apply = (p: Pose) => {
@@ -192,69 +198,122 @@ function Scene({ getPose, getT }: { getPose: () => Pose | null; getT: () => numb
     apply(ZERO);
   }, [built]);
 
+  const lastHighlight = useRef<string | null>("");
   useFrame(() => {
-    const t = getT();
-    const pose = t == null ? getPose() : poseAt(t);
-    if (!pose) return;
-    apply(pose);
+    const L = live.current;
+    const t = L.mode === "run" ? L.t : null;
+    apply(t == null ? (L.mode === "hand" ? L.pose : ZERO) : poseAt(t));
     const b = built.block;
-    if (!b) return;
-    if (t == null || t < GRIP_T || !built.gripOffset || !built.releaseMatrix) b.matrix.copy(built.blockRest);
-    else if (t < RELEASE_T) b.matrix.copy(clawMatrix().multiply(built.gripOffset));
-    else b.matrix.copy(built.releaseMatrix);
-    b.matrixWorldNeedsUpdate = true;
+    if (b) {
+      if (t == null || t < GRIP_T || !built.gripOffset || !built.releaseMatrix) {
+        b.matrix.copy(built.blockRest);
+        if (L.mode === "hand") b.matrix.premultiply(new THREE.Matrix4().makeTranslation(L.drag.x, L.drag.y, 0));
+      } else if (t < RELEASE_T) b.matrix.copy(clawMatrix().multiply(built.gripOffset));
+      else b.matrix.copy(built.releaseMatrix);
+      b.matrixWorldNeedsUpdate = true;
+    }
+    // Parts view: the chosen part in navy, the rest faded.
+    const key = L.mode === "parts" && L.highlight ? L.highlight.join(",") : null;
+    if (key !== lastHighlight.current) {
+      lastHighlight.current = key;
+      const on = new Set(key ? L.highlight! : []);
+      for (const [name, list] of Object.entries(built.meshes))
+        for (const m of list) {
+          const mat = m.material as THREE.MeshStandardMaterial;
+          const base = mat.userData.base as { color: THREE.Color; opacity: number };
+          const hit = on.has(name);
+          mat.color.copy(hit ? new THREE.Color("#2f5d9a") : base.color);
+          mat.transparent = !!key && !hit;
+          mat.opacity = key && !hit ? 0.18 : base.opacity;
+          mat.depthWrite = !(key && !hit);
+          mat.needsUpdate = true;
+        }
+    }
   });
+
+  // Dragging the block across the floor in "Move the arm".
+  const grab = useRef<THREE.Vector2 | null>(null);
+  const toModel = (p: THREE.Vector3) => new THREE.Vector2(p.x * 1000, -p.z * 1000);
+  useEffect(() => {
+    const up = () => { if (grab.current) { grab.current = null; if (controls) controls.enabled = true; onDragging(false); } };
+    window.addEventListener("pointerup", up);
+    return () => window.removeEventListener("pointerup", up);
+  }, [controls]);
 
   // Z-up mm -> Y-up metres.
   return (
     <group rotation={[-Math.PI / 2, 0, 0]} scale={0.001}>
       <primitive object={built.robot} />
-      {built.block && <primitive object={built.block} />}
-      <Shelf />
-      <Course />
+      {built.block && (
+        <primitive
+          object={built.block}
+          onPointerDown={(e: any) => {
+            if (live.current.mode !== "hand") return;
+            e.stopPropagation();
+            grab.current = toModel(e.point).sub(live.current.drag);
+            if (controls) controls.enabled = false;
+            onDragging(true);
+          }}
+          onPointerOver={() => { if (live.current.mode === "hand") document.body.style.cursor = "grab"; }}
+          onPointerOut={() => { document.body.style.cursor = ""; }}
+        />
+      )}
+      <group onPointerMove={(e: any) => {
+        if (!grab.current) return;
+        const p = toModel(e.point).sub(grab.current);
+        p.clampLength(0, 600);
+        live.current.drag.copy(p);
+      }}>
+        <Warehouse shelfAt={SHELF_AT} />
+      </group>
     </group>
   );
 }
 
-const TARGET: V3 = [0, 0.13, 0.42];
+const TARGET: V3 = [0, 0.13, 0.28];
 function FitCamera() {
   const { camera, size } = useThree();
   useEffect(() => {
     const f = Math.max(1, 1.4 / (size.width / size.height));
-    camera.position.set(TARGET[0] - 1.25 * f, TARGET[1] + 0.6 * f, TARGET[2] + 0.95 * f);
+    camera.position.set(TARGET[0] + 1.2 * f, TARGET[1] + 0.42 * f, TARGET[2] + 0.62 * f);
     camera.lookAt(TARGET[0], TARGET[1], TARGET[2]);
   }, [camera, size.width, size.height]);
   return null;
 }
 
+const mm = (v: number) => (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10);
+
 export default function FloorExplorer() {
-  const [mode, setMode] = useState<"run" | "hand">("run");
+  const [mode, setMode] = useState<Mode>("run");
   const [pose, setPose] = useState<Pose>(ZERO);
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const tRef = useRef(0);
-  const poseRef = useRef(pose);
-  poseRef.current = pose;
-  const modeRef = useRef(mode);
-  modeRef.current = mode;
+  const [sizes, setSizes] = useState<Record<string, [number, number, number]>>({});
+  const [picked, setPicked] = useState<FloorPart | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const live = useRef<Live>({ mode, t: 0, pose, drag: new THREE.Vector2(), highlight: null });
+  live.current.mode = mode;
+  live.current.pose = pose;
+  live.current.highlight = picked ? picked.nodes : null;
 
   useEffect(() => {
     if (!playing) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      tRef.current = Math.min(RUN_LENGTH, tRef.current + (now - last) / 1000);
+      live.current.t = Math.min(RUN_LENGTH, live.current.t + (now - last) / 1000);
       last = now;
-      setT(tRef.current);
-      if (tRef.current >= RUN_LENGTH) { setPlaying(false); return; }
+      setT(live.current.t);
+      if (live.current.t >= RUN_LENGTH) { setPlaying(false); return; }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [playing]);
 
-  const seek = (v: number) => { tRef.current = v; setT(v); };
-  const play = () => { if (tRef.current >= RUN_LENGTH) seek(0); setMode("run"); setPlaying(true); };
+  const seek = (v: number) => { live.current.t = v; setT(v); };
+  const toMode = (m: Mode) => { setPlaying(false); setMode(m); if (m !== "parts") setPicked(null); };
+  const runFrom = (s: number) => { seek(s); setMode("run"); setPlaying(true); };
   const slider = (label: string, key: keyof Pose, min: number, max: number) => (
     <label>
       {label}
@@ -266,41 +325,73 @@ export default function FloorExplorer() {
 
   return (
     <div>
-      <div className="exhibit">
-        <div style={{ height: "min(64vh, 600px, 100vw)", width: "100%" }}>
+      <div className="exhibit-bar" style={{ borderBottom: 0, paddingTop: 0 }}>
+        <button className={`tg ${mode === "run" ? "on" : ""}`} onClick={() => toMode("run")}>Try it</button>
+        <button className={`tg ${mode === "hand" ? "on" : ""}`} onClick={() => toMode("hand")}>Move the arm</button>
+        <button className={`tg ${mode === "parts" ? "on" : ""}`} onClick={() => toMode("parts")}>Parts</button>
+      </div>
+      <div className={`exhibit floor-stage ${mode === "parts" ? "with-panel" : ""}`}>
+        <div className="floor-canvas" style={{ height: "min(68vh, 640px, 110vw)", width: "100%", cursor: dragging ? "grabbing" : undefined }}>
           <Boundary fallback={<div className="fail" style={{ height: "100%" }}>The 3D model couldn't load in this browser.</div>}>
-            <Canvas shadows dpr={[1, 2]} camera={{ position: [-1.05, 0.75, 1.3], fov: 32, near: 0.01, far: 30 }} gl={{ preserveDrawingBuffer: true, antialias: true }}>
-              <color attach="background" args={["#d9d8d3"]} />
-              <hemisphereLight args={["#ffffff", "#9d9a92", 1.0]} />
-              <directionalLight position={[1.5, 3, 2]} intensity={2.0} castShadow shadow-mapSize={[2048, 2048]}
-                shadow-camera-left={-1.5} shadow-camera-right={1.5} shadow-camera-top={1.5} shadow-camera-bottom={-1.5} />
-              <directionalLight position={[-2, 1, -1.5]} intensity={0.6} />
+            <Canvas shadows dpr={[1, 2]} camera={{ position: [1.1, 0.55, 1.2], fov: 34, near: 0.02, far: 40 }}
+              gl={{ preserveDrawingBuffer: true, antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.85 }}>
+              <color attach="background" args={["#cfd0cd"]} />
+              <fog attach="fog" args={["#cfd0cd", 6, 16]} />
+              <Lighting />
+              <hemisphereLight args={["#ffffff", "#8f8b83", 0.55]} />
+              <directionalLight position={[2.2, 3.4, 1.6]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004}
+                shadow-camera-left={-1.6} shadow-camera-right={1.6} shadow-camera-top={1.6} shadow-camera-bottom={-1.6} shadow-camera-far={8} />
               <Suspense fallback={null}>
-                <Scene getPose={() => (modeRef.current === "hand" ? poseRef.current : null)} getT={() => (modeRef.current === "run" ? tRef.current : null)} />
+                <Scene live={live} onSizes={setSizes} onDragging={setDragging} />
               </Suspense>
               <FitCamera />
-              <OrbitControls enablePan={false} minDistance={0.4} maxDistance={3.5} maxPolarAngle={Math.PI / 2.05} target={TARGET} makeDefault />
+              <OrbitControls enablePan={false} minDistance={0.45} maxDistance={4} maxPolarAngle={Math.PI / 2.08} target={TARGET} makeDefault />
             </Canvas>
           </Boundary>
+          {mode === "run" && (
+            <div className="floor-steps">
+              {CHAPTERS.map(([s, name]) => (
+                <button key={name} className={chapter === name ? "on" : ""} onClick={() => runFrom(s)}>{name}</button>
+              ))}
+            </div>
+          )}
+          {mode === "hand" && <div className="floor-tip">Drag the block to move it.</div>}
         </div>
-        <div className="exhibit-hint">Drag to turn, scroll to zoom. A recreation from photos in a stand-in course, not the original CAD.</div>
+        {mode === "parts" && (
+          <div className="floor-parts">
+            {FLOOR_PARTS.map((g) => (
+              <div key={g.process} className="floor-group">
+                <h4>{g.process}</h4>
+                {g.parts.map((p) => {
+                  const s = sizes[p.nodes[0]];
+                  const n = partCount(p);
+                  const made = g.process !== "Buy";
+                  return (
+                    <button key={p.name} className={`floor-part ${picked?.name === p.name ? "on" : ""}`}
+                      onClick={() => setPicked(picked?.name === p.name ? null : p)}>
+                      <span>{p.name}{n > 1 ? ` × ${n}` : ""}</span>
+                      <small>{[p.material, made && s ? `${mm(s[0])} × ${mm(s[1])} × ${mm(s[2])} mm` : null].filter(Boolean).join(", ")}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="exhibit-hint">Drag to turn, scroll to zoom. A recreation from photos, not the original CAD.</div>
       </div>
-      <div className="exhibit-bar">
-        <button className={`tg ${mode === "run" ? "on" : ""}`} onClick={() => setMode("run")}>Pick-and-place run</button>
-        <button className={`tg ${mode === "hand" ? "on" : ""}`} onClick={() => { setPlaying(false); setMode("hand"); }}>Move the arm</button>
-      </div>
-      {mode === "run" ? (
+      {mode === "run" && (
         <div className="exhibit-bar">
-          <button className="tg on" onClick={() => (playing ? setPlaying(false) : play())}>{playing ? "Pause" : t > 0 && t < RUN_LENGTH ? "Resume" : "Play"}</button>
-          {CHAPTERS.map(([s, name]) => (
-            <button key={name} className={`tg ${chapter === name ? "on" : ""}`} onClick={() => { seek(s); setPlaying(true); }}>{name}</button>
-          ))}
+          <button className="tg on" onClick={() => (playing ? setPlaying(false) : t > 0 && t < RUN_LENGTH ? setPlaying(true) : runFrom(0))}>
+            {playing ? "Pause" : t > 0 && t < RUN_LENGTH ? "Resume" : "Play the whole run"}
+          </button>
           <label style={{ flex: "1 1 220px" }}>
             <input type="range" min={0} max={RUN_LENGTH} step={0.05} value={t} onChange={(e) => { setPlaying(false); seek(Number(e.target.value)); }} style={{ width: "100%" }} aria-label="Run time" />
             <span className="mono" style={{ minWidth: "4em" }}>{t.toFixed(1)} s</span>
           </label>
         </div>
-      ) : (
+      )}
+      {mode === "hand" && (
         <div className="exhibit-bar">
           {slider("Shoulder", "shoulder", -40, 60)}
           {slider("Elbow", "elbow", -50, 50)}
@@ -310,8 +401,11 @@ export default function FloorExplorer() {
             <input type="range" min={0} max={100} step={1} value={open}
               onChange={(e) => { const o = Number(e.target.value) / 100; setPose((p) => ({ ...p, claw_front: 16 - 26 * o, claw_rear: -13 + 23 * o })); }} />
           </label>
-          <button className="tg" onClick={() => setPose(ZERO)}>Reset</button>
+          <button className="tg" onClick={() => { setPose(ZERO); live.current.drag.set(0, 0); }}>Reset</button>
         </div>
+      )}
+      {mode === "parts" && (
+        <div className="exhibit-bar"><span className="note">Pick a part to find it on the robot. Parts are grouped by how each would be made; the materials are the recreation's assumptions.</span></div>
       )}
     </div>
   );
