@@ -7,7 +7,7 @@ const TOC = [
   ["seals", "Seals"],
   ["trim", "Trim"],
   ["fusion", "Checks in Fusion"],
-  ["cfd", "CFD limits"],
+  ["cfd", "CFD setup"],
   ["claims", "Measured or calculated"],
 ];
 
@@ -66,11 +66,10 @@ export default function Notes() {
             </ul>
           </section>
           <section id="cfd">
-            <h2>What the CFD does and doesn't cover</h2>
+            <h2>CFD setup</h2>
             <p>
               The CFD is a 2D axisymmetric, steady RANS model of the hull only (OpenFOAM, k-ω SST). Appendage drag is a hand estimate, roughly ±30%, and it's
-              larger than the hull's own drag. Separation off sharp steps is only approximate in RANS. A 3D run with the thrusters and skids, and then a tow or
-              coast-down test, would be needed to confirm the numbers.
+              larger than the hull's own drag.
             </p>
           </section>
           <section id="claims">
@@ -78,7 +77,7 @@ export default function Notes() {
             <p>
               Each project page says which numbers are measured and which are calculated or simulated. Virion is a design, so nothing on its page is a test
               result. Fusion MCP's CI runs against a stub of the Fusion API, so a separate smoke script checks real geometry in Fusion. The telemetry pipeline's
-              restart behaviour is covered by tests; its throughput hasn't been measured. The PX4 page describes a simulation campaign only.
+              restart behaviour is covered by tests. The PX4 page describes a simulation campaign only.
             </p>
           </section>
         </div>

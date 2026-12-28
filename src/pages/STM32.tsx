@@ -15,7 +15,7 @@ export default function STM32() {
           <li>Input polling and output control loops for sensors and indicators.</li>
           <li>Multi-sensor decision logic in assembly, documented lab by lab.</li>
         </ul>
-        <p className="note">The repository lists its known limits. For C on the same family of chips, see the <a href="#/projects/can-sniffer">CAN sniffer</a>.</p>
+        <p className="note">For C on the same family of chips, see the <a href="#/projects/can-sniffer">CAN sniffer</a>.</p>
       </Block>
     </Page>
   );

@@ -70,7 +70,7 @@ export default function Telemetry() {
       <ProjectHead
         title="Telemetry pipeline"
         line="A streaming ETL job I wrote: device telemetry from Kafka, validated in PySpark Structured Streaming, written as Parquet by date and device. Records that fail go to a dead letter queue with the reason attached instead of disappearing."
-        facts={[["Stack", "Kafka, PySpark, Parquet"], ["Tests", "16 pytest cases in CI"], ["Throughput", "Not measured yet"]]}
+        facts={[["Stack", "Kafka, PySpark, Parquet"], ["Tests", "16 pytest cases in CI"]]}
         links={[{ href: "https://github.com/Dattam327/telemetry-pipeline", label: "Repository" }]}
       />
       <div className="wrap">
@@ -128,7 +128,6 @@ export default function Telemetry() {
           <li>Clean data lands as <code>event_date=YYYY-MM-DD/device_id=device-NNN/</code>.</li>
           <li>16 pytest cases cover each reject path, blank strings, which check wins, restarts and duplicates, and run in GitHub Actions on every push.</li>
         </ul>
-        <Note>What I haven't done yet: measure throughput.</Note>
       </Block>
     </Page>
   );

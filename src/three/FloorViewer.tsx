@@ -27,7 +27,7 @@ async function loadScene(url: string): Promise<THREE.Group> {
 }
 
 type V3 = [number, number, number];
-type Joint = "shoulder" | "elbow" | "wrist" | "claw_front" | "claw_rear" | "idler" | "pinion" | "elbow_pinion" | "wheel_fl" | "wheel_fr" | "wheel_rl" | "wheel_rr";
+type Joint = "shoulder" | "elbow" | "wrist" | "claw_front" | "claw_rear" | "idler" | "pinion" | "elbow_pinion" | "wheel_rl" | "wheel_rr";
 // Pivot point (model mm), parent pivot, and the parts that turn with it.
 const CHAIN: { joint: Joint; at: V3; parent: Joint | null; parts: string[] }[] = [
   { joint: "shoulder", at: [0, -172, 229], parent: null, parts: ["upper", "shoulder_gear", "elbow_motor"] },
@@ -38,8 +38,6 @@ const CHAIN: { joint: Joint; at: V3; parent: Joint | null; parts: string[] }[] =
   { joint: "claw_rear", at: [12, -452, 340], parent: "wrist", parts: ["finger_rear", "pad_rear"] },
   { joint: "idler", at: [37, -169.005, 175.083], parent: null, parts: ["idler"] },
   { joint: "pinion", at: [37, -198.142, 152.28], parent: null, parts: ["pinion"] },
-  { joint: "wheel_fl", at: [176, -222, 45], parent: null, parts: ["hub_fl", "rollers_fl_a", "rollers_fl_b"] },
-  { joint: "wheel_fr", at: [-176, -222, 45], parent: null, parts: ["hub_fr", "rollers_fr_a", "rollers_fr_b"] },
   { joint: "wheel_rl", at: [171, 222, 45], parent: null, parts: ["wheel_rl"] },
   { joint: "wheel_rr", at: [-171, 222, 45], parent: null, parts: ["wheel_rr"] },
 ];
@@ -168,7 +166,8 @@ function Scene({ live, onSizes, onDragging }: {
     pivots.idler!.rotation.x = r((-64 / 44) * p.shoulder);
     pivots.pinion!.rotation.x = r((64 / 30) * p.shoulder);
     pivots.elbow_pinion!.rotation.x = r((-72 / 38) * p.elbow);
-    for (const w of ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"] as Joint[]) pivots[w]!.rotation.x = r(p.wheel);
+    // The front omni wheels turn about Y, across the direction of travel, so they stay still and their rollers do the rolling.
+    for (const w of ["wheel_rl", "wheel_rr"] as Joint[]) pivots[w]!.rotation.x = r(p.wheel);
     built.robot.position.y = -r(p.wheel) * WHEEL_R;
   };
   // The wrist (claw) frame in model coordinates.

@@ -74,9 +74,6 @@ export default function CanSniffer() {
           <div className="cols">{MEDIA.map((m) => <figure className="figure" key={m.src}><img src={m.src} alt={m.caption} loading="lazy" /><figcaption>{m.caption}</figcaption></figure>)}</div>
         </Block>
       )}
-      <Block title="What's not here yet">
-        <p>No code, photos or recorded logs are posted yet, so there's no replay of a session. This isn't production hardware.</p>
-      </Block>
     </Page>
   );
 }

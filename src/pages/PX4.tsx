@@ -1,4 +1,4 @@
-import { Page, ProjectHead, Block, Note } from "../components";
+import { Page, ProjectHead, Note } from "../components";
 
 // Results go here once the simulator logs behind them are published: [criterion, result].
 const RESULTS: [string, string][] = [];
@@ -19,7 +19,7 @@ export default function PX4() {
       <ProjectHead
         title="PX4 test campaign"
         line="A personal project in simulation only: I wrote a one-page test plan with hard pass/fail limits before writing any code, then ran it as automated PX4 SITL missions with fault injection and log analysis."
-        facts={[["Type", "Personal project, simulation only"], ["Sim stack", "PX4 SITL, Gazebo, QGroundControl"], ["Harness", "Python, MAVSDK, pyulog"], ["Hardware", "None, no real flights"]]}
+        facts={[["Type", "Personal project, simulation only"], ["Sim stack", "PX4 SITL, Gazebo, QGroundControl"], ["Harness", "Python, MAVSDK, pyulog"]]}
       />
       <div className="wrap">
         <div className="duo">
@@ -35,7 +35,7 @@ export default function PX4() {
                 </tbody>
               </table>
             </div>
-            <Note>These are the limits I set before running anything. The results aren't shown here until the simulator logs behind them are published.</Note>
+            <Note>These are the limits I set before running anything.</Note>
           </div>
           <div>
             <h2 style={{ marginBottom: 10 }}>How a run works</h2>
@@ -49,9 +49,6 @@ export default function PX4() {
           </div>
         </div>
       </div>
-      <Block title="Limits of this work">
-        <p>Everything here ran in simulation on my Mac. None of it involved real flight hardware, a Pixhawk or a Part 107 operation, and there is no public repository for it yet.</p>
-      </Block>
     </Page>
   );
 }
