@@ -7,7 +7,7 @@ const PREVIEW = !!import.meta.env.VITE_PREVIEW;
 // Datta's part as he described it (2026-12-28); teammates' parts from the team's final slides.
 // Teammates are credited by role, not by name.
 const MY_PART = [
-  "Wrote the Node-RED flow that runs the robot.",
+  "Built the Node-RED flow: a slider for each HSV filter bound (hue, saturation and value, minimum and maximum) that saves the value to a file and shows it live, next to the camera stream, so the color filter can be tuned live.",
   "Modeled the whole SCUTTLE robot in CAD, including the mounting bracket for the Raspberry Pi enclosure.",
 ];
 const TEAM_PART = [
@@ -16,9 +16,9 @@ const TEAM_PART = [
   "The colored cubes, the final report and the final presentation.",
 ];
 const STEPS: [string, string][] = [
-  ["Find", "A webcam on the front of the robot runs an HSV color filter to pick out the red, yellow and blue cubes from everything else in the arena."],
-  ["Capture", "The robot drives to a cube and takes it into the 3D-printed front scoop."],
-  ["Place", "It finds the pad of the same color and pushes the cube onto it."],
+  ["Find", "The robot spins in place while its webcam, running an HSV color filter, looks for a red, yellow or blue cube. It steers toward the cube until the cube sits in the front push piece."],
+  ["Carry", "With the cube in the push piece, it heads back toward home base while the camera looks for the pad that matches the cube's color."],
+  ["Place", "At the matching pad it backs away and leaves the cube there, then starts searching for the next one. The camera also keeps it clear of the arena walls."],
 ];
 const LABS = "Integrated the SICK TiM561 lidar and I2C wheel encoders, implemented forward kinematics and frame transformations, and compared PID controller tunings.";
 
@@ -27,8 +27,8 @@ export default function Scuttle() {
     <Page>
       <ProjectHead
         title="SCUTTLE"
-        line="A SCUTTLE mobile robot with a webcam and a front scoop that finds red, yellow and blue cubes in an arena and pushes each one onto the pad of its color. It was my team's final project for MXET 300 Mechatronics I."
-        facts={[["Course", "MXET 300 Mechatronics I, Texas A&M, Fall 2026"], ["Team", "Five students"], ["My part", "Node-RED flow coding and the CAD model of the SCUTTLE"], ["Stack", "Raspberry Pi, webcam with HSV color filter, Node-RED"]]}
+        line="An autonomous SCUTTLE color-sorting robot: a webcam and a 3D-printed push piece let it find red, yellow and blue cubes in an arena and push each one onto the pad of its color. It was my team's final project for MXET 300 Mechatronics I."
+        facts={[["Course", "MXET 300 Mechatronics I, Texas A&M, Fall 2026"], ["Team", "Five students, Section 506"], ["My part", "Node-RED flow coding and the CAD model of the SCUTTLE"], ["Stack", "Raspberry Pi, webcam with HSV color filter, Node-RED"]]}
       />
       <div className="wrap">
         <figure className="figure" style={{ margin: 0 }}>
@@ -60,18 +60,26 @@ export default function Scuttle() {
         </div>
         <div className="duo even" style={{ marginTop: 18 }}>
           <figure className="figure" style={{ margin: 0 }}>
-            <img src="img/scuttle/robot.webp" alt="The SCUTTLE robot with its red front scoop and webcam" loading="lazy" />
-            <figcaption>The robot, with the red front scoop and the webcam above it.</figcaption>
+            <img src="img/scuttle/robot.webp" alt="The final SCUTTLE build with the red push piece and webcam at the front" loading="lazy" />
+            <figcaption>The final build.</figcaption>
           </figure>
           <figure className="figure" style={{ margin: 0 }}>
-            <img src="img/scuttle/scoop_camera.webp" alt="Close-up of the front scoop and the webcam mount" loading="lazy" />
-            <figcaption>The scoop and the camera mount.</figcaption>
+            <img src="img/scuttle/push_piece.webp" alt="The red push piece mounted below the camera" loading="lazy" />
+            <figcaption>The push piece sits right below the camera, so the robot lines up with the cube and carries it to the pad.</figcaption>
           </figure>
         </div>
+        <figure className="figure" style={{ margin: "18px 0 0" }}>
+          <img src="img/scuttle/arena.webp" alt="Top view of the arena with red, yellow and blue pads and cubes" loading="lazy" style={{ width: "100%", display: "block" }} />
+          <figcaption>The arena from above: a red, a yellow and a blue pad, each with a cube of its color to bring to it.</figcaption>
+        </figure>
       </Block>
 
       <Block title="What I did">
         <ul className="plain">{MY_PART.map((m) => <li key={m}>{m}</li>)}</ul>
+        <figure className="figure" style={{ margin: "18px 0 0", maxWidth: 300 }}>
+          <img src="img/scuttle/node_red.webp" alt="The Node-RED flow with HSV minimum and maximum sliders" loading="lazy" style={{ width: "100%", display: "block" }} />
+          <figcaption>My Node-RED flow for the HSV filter bounds.</figcaption>
+        </figure>
       </Block>
 
       <Block title="What my teammates did">
