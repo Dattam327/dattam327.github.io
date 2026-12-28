@@ -1,4 +1,7 @@
+import { lazy, Suspense } from "react";
 import { Page, ProjectHead, Block, Note } from "../components";
+
+const ScuttleViewer = lazy(() => import("../three/ScuttleViewer"));
 
 const VIDEO_ID = "VQMLXEFh1V8";
 // The preview host blocks outside frames, so the preview build links to the video instead.
@@ -72,6 +75,13 @@ export default function Scuttle() {
           <img src="img/scuttle/arena.webp" alt="Top view of the arena with red, yellow and blue pads and cubes" loading="lazy" style={{ width: "100%", display: "block" }} />
           <figcaption>The arena from above: a red, a yellow and a blue pad, each with a cube of its color to bring to it.</figcaption>
         </figure>
+      </Block>
+
+      <Block title="The CAD model">
+        <p>The whole robot, modeled in Fusion. Turn it around, or pick a part from the list to see where it sits.</p>
+        <Suspense fallback={<div className="stage" style={{ height: "min(64vh, 600px, 100vw)" }} />}>
+          <ScuttleViewer />
+        </Suspense>
       </Block>
 
       <Block title="What I did">

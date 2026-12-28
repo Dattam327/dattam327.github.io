@@ -8,6 +8,6 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1500,
     // The preview host can't serve .glb files, so the preview build inlines them as data URLs.
-    assetsInlineLimit: process.env.VITE_PREVIEW ? 2_000_000 : 4096,
+    assetsInlineLimit: process.env.VITE_PREVIEW ? 4_000_000 : 4096,
   },
 });
