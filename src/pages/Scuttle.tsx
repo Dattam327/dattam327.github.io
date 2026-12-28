@@ -4,12 +4,11 @@ const VIDEO_ID = "VQMLXEFh1V8";
 // The preview host blocks outside frames, so the preview build links to the video instead.
 const PREVIEW = !!import.meta.env.VITE_PREVIEW;
 
-// Work split from the team's final slides ("Technical Work Distribution"). Only Datta's own items say "I".
+// Datta's part as he described it (2026-12-28); teammates' parts from the team's final slides.
 // Teammates are credited by role, not by name.
 const MY_PART = [
-  "Came up with the original robot concept, with the first drawing and description of it.",
-  "Built the Node-RED flow for the robot.",
-  "Designed the mounting bracket for the Raspberry Pi enclosure.",
+  "Wrote the Node-RED flow that runs the robot.",
+  "Did part of the CAD, including the mounting bracket for the Raspberry Pi enclosure.",
 ];
 const TEAM_PART = [
   "The robot arm and the storage caddy: CAD, printing, building, wiring the arm to the Raspberry Pi, and the servo controller hardware.",
@@ -25,7 +24,7 @@ export default function Scuttle() {
       <ProjectHead
         title="SCUTTLE"
         line="A SCUTTLE mobile robot with an added arm that finds red, yellow and blue cubes in an arena and moves each one onto the pad of its color. It was my team's final project for MXET 300 Mechatronics I."
-        facts={[["Course", "MXET 300 Mechatronics I, Texas A&M, Fall 2026"], ["Team", "Five students"], ["My part", "Robot concept, Node-RED flow, Pi enclosure bracket"], ["Stack", "Raspberry Pi, Node-RED"]]}
+        facts={[["Course", "MXET 300 Mechatronics I, Texas A&M, Fall 2026"], ["Team", "Five students"], ["My part", "Node-RED flow coding and part of the CAD"], ["Stack", "Raspberry Pi, Node-RED"]]}
       />
       <div className="wrap">
         <figure className="figure" style={{ margin: 0 }}>
