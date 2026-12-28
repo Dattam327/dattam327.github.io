@@ -8,10 +8,10 @@ const PREVIEW = !!import.meta.env.VITE_PREVIEW;
 // Teammates are credited by role, not by name.
 const MY_PART = [
   "Wrote the Node-RED flow that runs the robot.",
-  "Did part of the CAD, including the mounting bracket for the Raspberry Pi enclosure.",
+  "Modeled the whole SCUTTLE robot in CAD, including the mounting bracket for the Raspberry Pi enclosure.",
 ];
 const TEAM_PART = [
-  "The robot arm and the storage caddy: CAD, printing, building, wiring the arm to the Raspberry Pi, and the servo controller hardware.",
+  "The added robot arm and storage caddy: their CAD, printing and building, wiring the arm to the Raspberry Pi, and the servo controller hardware.",
   "Odometry from the camera, path planning, the mapping logic, and testing and refining that code.",
   "The mechanism and behavior code.",
   "The colored cubes, the final report and the final presentation.",
@@ -24,7 +24,7 @@ export default function Scuttle() {
       <ProjectHead
         title="SCUTTLE"
         line="A SCUTTLE mobile robot with an added arm that finds red, yellow and blue cubes in an arena and moves each one onto the pad of its color. It was my team's final project for MXET 300 Mechatronics I."
-        facts={[["Course", "MXET 300 Mechatronics I, Texas A&M, Fall 2026"], ["Team", "Five students"], ["My part", "Node-RED flow coding and part of the CAD"], ["Stack", "Raspberry Pi, Node-RED"]]}
+        facts={[["Course", "MXET 300 Mechatronics I, Texas A&M, Fall 2026"], ["Team", "Five students"], ["My part", "Node-RED flow coding and the CAD model of the SCUTTLE"], ["Stack", "Raspberry Pi, Node-RED"]]}
       />
       <div className="wrap">
         <figure className="figure" style={{ margin: 0 }}>

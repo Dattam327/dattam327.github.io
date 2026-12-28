@@ -14,7 +14,7 @@ export const PROJECTS: Project[] = [
   { slug: "floor-robot", title: "F.L.O.O.R.", kind: "Mobile manipulator, team build",
     line: "A drive base with a two-joint arm and a servo claw that runs a walled course on its own, picks up colored blocks and places them on a shelf. I did the CAD and the code." },
   { slug: "scuttle", title: "SCUTTLE", kind: "Mobile robot, team build",
-    line: "A mobile robot with an arm that sorts colored cubes onto matching pads. I wrote the Node-RED flow and did part of the CAD." },
+    line: "A mobile robot with an arm that sorts colored cubes onto matching pads. I wrote the Node-RED flow and modeled the robot in CAD." },
   { slug: "px4-test-campaign", title: "PX4 test campaign", kind: "Autonomy testing, simulation",
     line: "A written test plan with hard pass/fail limits, run as automated PX4 SITL missions with fault injection and log analysis." },
   { slug: "fusion-mcp", title: "Fusion MCP", kind: "CAD automation software",
