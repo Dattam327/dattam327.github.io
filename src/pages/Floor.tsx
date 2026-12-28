@@ -57,7 +57,8 @@ export default function Floor() {
         </Suspense>
         <Note>
           This model was rebuilt from the photos, not exported from the original SolidWorks assembly. Sizes are scaled from the 90 mm wheels and are
-          only accurate to about ±10%. The gear tooth counts are guesses, and the block is a prop.
+          only accurate to about ±10%. The gear tooth counts are guesses, and the block, shelf and course are stand-ins. The pick-and-place
+          run is an animation of the pick-and-place steps, not a physics simulation or recorded data.
         </Note>
       </Block>
 
