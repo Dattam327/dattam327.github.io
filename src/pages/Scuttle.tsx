@@ -32,6 +32,7 @@ export default function Scuttle() {
         title="SCUTTLE"
         line="An autonomous SCUTTLE color-sorting robot: a webcam and a 3D-printed push piece let it find red, yellow and blue cubes in an arena and push each one onto the pad of its color. It was my team's final project for MXET 300 Mechatronics I."
         facts={[["Course", "MXET 300 Mechatronics I, Texas A&M, Fall 2026"], ["Team", "Five students, Section 506"], ["My part", "Node-RED flow coding and the CAD model of the SCUTTLE"], ["Stack", "Raspberry Pi, webcam with HSV color filter, Node-RED"]]}
+        links={[{ href: "https://github.com/Dattam327/scuttle-robot", label: "Repository" }]}
       />
       <div className="wrap">
         <figure className="figure" style={{ margin: 0 }}>

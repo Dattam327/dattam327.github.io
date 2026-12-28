@@ -1,5 +1,5 @@
-// F.L.O.O.R. recreation: one GLB with 37 named parts (mm, Z up, front is -Y), rebuilt from photos.
-// It is not the original SolidWorks assembly. Joints turn about the axes in parts_and_joints.json (all about +X).
+// F.L.O.O.R.: one GLB of TETRIX MAX kit parts at true size (mm, Z up, front is -Y), placed from photos.
+// Joints turn about the axes in parts_and_joints.json (all about +X).
 // The run replays the pick-and-place timeline from the 3D Builds model's "Shelve a block" scene as keyframed
 // motion (no physics here), in a stand-in course scene.
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -28,36 +28,37 @@ async function loadScene(url: string): Promise<THREE.Group> {
 
 type V3 = [number, number, number];
 type Joint = "shoulder" | "elbow" | "wrist" | "claw_front" | "claw_rear" | "idler" | "pinion" | "elbow_pinion" | "wheel_rl" | "wheel_rr";
-// Pivot point (model mm), parent pivot, and the parts that turn with it.
+// Pivot point (model mm, from parts_and_joints.json), parent pivot, and the parts that turn with it.
 const CHAIN: { joint: Joint; at: V3; parent: Joint | null; parts: string[] }[] = [
-  { joint: "shoulder", at: [0, -172, 229], parent: null, parts: ["upper", "shoulder_gear", "elbow_motor"] },
-  { joint: "elbow_pinion", at: [37, -265.233, 344.586], parent: "shoulder", parts: ["elbow_pinion"] },
-  { joint: "elbow", at: [0, -299, 388], parent: "shoulder", parts: ["forearm", "elbow_gear", "wrist_servo"] },
-  { joint: "wrist", at: [0, -515, 372], parent: "elbow", parts: ["claw", "servo_front", "servo_rear"] },
-  { joint: "claw_front", at: [12, -545, 345], parent: "wrist", parts: ["finger_front", "pad_front"] },
-  { joint: "claw_rear", at: [12, -452, 340], parent: "wrist", parts: ["finger_rear", "pad_rear"] },
-  { joint: "idler", at: [37, -169.005, 175.083], parent: null, parts: ["idler"] },
-  { joint: "pinion", at: [37, -198.142, 152.28], parent: null, parts: ["pinion"] },
-  { joint: "wheel_rl", at: [171, 222, 45], parent: null, parts: ["wheel_rl"] },
-  { joint: "wheel_rr", at: [-171, 222, 45], parent: null, parts: ["wheel_rr"] },
+  { joint: "shoulder", at: [0, -190, 252], parent: null, parts: ["upper_arm", "shoulder_gear_120", "elbow_motor", "elbow_mount", "elbow_axle"] },
+  { joint: "elbow_pinion", at: [0, -269.577, 415.247], parent: "shoulder", parts: ["elbow_pinion_40"] },
+  { joint: "elbow", at: [0, -331.704, 430.617], parent: "shoulder", parts: ["forearm", "elbow_gear_120", "wrist_servo"] },
+  { joint: "wrist", at: [-96, -574.704, 430.617], parent: "elbow", parts: ["claw_plate", "claw_servo_front", "claw_servo_rear"] },
+  { joint: "claw_front", at: [-98, -634.704, 430.617], parent: "wrist", parts: ["finger_front", "pad_front"] },
+  { joint: "claw_rear", at: [-98, -514.704, 430.617], parent: "wrist", parts: ["finger_rear", "pad_rear"] },
+  { joint: "idler", at: [0, -174, 173.744], parent: null, parts: ["shoulder_idler_80"] },
+  { joint: "pinion", at: [0, -144, 136.114], parent: null, parts: ["shoulder_pinion_40"] },
+  { joint: "wheel_rl", at: [0, 236.5, 48.8], parent: null, parts: ["rear_wheel_left", "rear_hub_left"] },
+  { joint: "wheel_rr", at: [0, 236.5, 48.8], parent: null, parts: ["rear_wheel_right", "rear_hub_right"] },
 ];
 
 // Degrees. Positive shoulder dips the arm forward; positive claw_front / negative claw_rear closes the claw.
 interface Pose { shoulder: number; elbow: number; wrist: number; claw_front: number; claw_rear: number; wheel: number }
 const ZERO: Pose = { shoulder: 0, elbow: 0, wrist: 0, claw_front: 0, claw_rear: 0, wheel: 0 };
-const WHEEL_R = 45; // mm
+const WHEEL_R = 48.8; // mm, TETRIX 4 in wheel
 
 // Timeline from the "Shelve a block" scene: [start s, duration s, joint, target deg].
 type Step = [number, number, keyof Pose, number];
 const STEPS: Step[] = [
   [0.5, 0.8, "claw_front", -10], [0.5, 0.8, "claw_rear", 10],
-  [1.5, 2, "shoulder", 38], [1.5, 2, "elbow", -8], [1.5, 2, "wrist", -12],
-  [3.8, 0.8, "claw_front", 16], [3.8, 0.8, "claw_rear", -13],
-  [5, 2, "shoulder", 17], [5, 2, "wrist", 10],
-  [7.5, 2.5, "wheel", 191],
-  [10.5, 1.5, "shoulder", 20], [10.5, 1.5, "wrist", 8],
+  [1.5, 2, "shoulder", 46], [1.5, 2, "elbow", -16], [1.5, 2, "wrist", -30],
+  [3.8, 0.6, "claw_front", 3], [3.8, 0.6, "claw_rear", -3],
+  [5, 2, "shoulder", 0], [5, 2, "elbow", 0], [5, 2, "wrist", 0],
+  [7.5, 2.5, "wheel", 470],
+  [10.5, 1.5, "shoulder", 15], [10.5, 1.5, "elbow", -5], [10.5, 1.5, "wrist", -10],
   [12.3, 0.8, "claw_front", -10], [12.3, 0.8, "claw_rear", 10],
   [13.4, 1.5, "shoulder", 0], [13.4, 1.5, "elbow", 0], [13.4, 1.5, "wrist", 0],
+  [13.4, 1.5, "claw_front", 0], [13.4, 1.5, "claw_rear", 0],
 ];
 const RUN_LENGTH = 16;
 const GRIP_T = 4.4; // claw closed on the block
@@ -74,9 +75,9 @@ function poseAt(t: number): Pose {
   return p;
 }
 
-// The shelf from that scene (model mm): top board 420 x 300 x 18 at z 111, two sides; top at 120 mm.
-const SHELF_AT: V3 = [13.5, -790, 0];
-const SHELF_TOP = 120;
+// Shelf under the claw at the release pose, after the drive (model mm); top at 190 mm.
+const SHELF_AT: V3 = [-145, -1012, 0];
+const SHELF_TOP = 190;
 
 // Image-based lighting from three's procedural room, so the metal parts have something to reflect.
 function Lighting() {
@@ -122,11 +123,14 @@ function Scene({ live, onSizes, onDragging }: {
     const meshes: Record<string, THREE.Mesh[]> = {};
     const sizes: Record<string, [number, number, number]> = {};
     for (const child of [...src.children]) {
-      const list: THREE.Mesh[] = [];
+      // "omni_left.part_36466_...[3]" arrives as "omni_leftpart_36466_..." (the loader drops the ".").
+      const key = child.name.replace(/\.?part_\d+.*$/, "");
+      const list: THREE.Mesh[] = meshes[key] ?? [];
       const box = new THREE.Box3();
       child.traverse((o) => {
         const m = o as THREE.Mesh;
         if (!m.isMesh) return;
+        if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
         m.castShadow = true;
         m.receiveShadow = true;
         const mat = (m.material as THREE.MeshStandardMaterial).clone(); // own material, so one part can be highlighted
@@ -136,11 +140,11 @@ function Scene({ live, onSizes, onDragging }: {
         box.union(m.geometry.boundingBox!);
         list.push(m);
       });
-      meshes[child.name] = list;
+      meshes[key] = list;
       const sz = box.getSize(new THREE.Vector3()).multiply(child.scale);
-      sizes[child.name] = [sz.x, sz.y, sz.z].map((v) => Math.round(v * 10) / 10).sort((x, y) => y - x) as [number, number, number];
-      if (child.name === "block") { block = child; continue; }
-      (home[child.name] ?? robot).add(child);
+      if (!sizes[key]) sizes[key] = [sz.x, sz.y, sz.z].map((v) => Math.round(v * 10) / 10).sort((x, y) => y - x) as [number, number, number];
+      if (key === "block") { block = child; continue; }
+      (home[key] ?? robot).add(child);
     }
     let blockRest = new THREE.Matrix4();
     if (block) {
@@ -163,9 +167,9 @@ function Scene({ live, onSizes, onDragging }: {
     pivots.wrist!.rotation.x = r(p.wrist);
     pivots.claw_front!.rotation.x = r(p.claw_front);
     pivots.claw_rear!.rotation.x = r(p.claw_rear);
-    pivots.idler!.rotation.x = r((-64 / 44) * p.shoulder);
-    pivots.pinion!.rotation.x = r((64 / 30) * p.shoulder);
-    pivots.elbow_pinion!.rotation.x = r((-72 / 38) * p.elbow);
+    pivots.idler!.rotation.x = r((-120 / 80) * p.shoulder);
+    pivots.pinion!.rotation.x = r((120 / 40) * p.shoulder);
+    pivots.elbow_pinion!.rotation.x = r((-120 / 40) * p.elbow);
     // The front omni wheels turn about Y, across the direction of travel, so they stay still and their rollers do the rolling.
     for (const w of ["wheel_rl", "wheel_rr"] as Joint[]) pivots[w]!.rotation.x = r(p.wheel);
     built.robot.position.y = -r(p.wheel) * WHEEL_R;
@@ -263,18 +267,23 @@ function Scene({ live, onSizes, onDragging }: {
         p.clampLength(0, 600);
         live.current.drag.copy(p);
       }}>
-        <Warehouse shelfAt={SHELF_AT} />
+        <Warehouse shelfAt={SHELF_AT} shelfTop={SHELF_TOP} />
       </group>
     </group>
   );
 }
 
-const TARGET: V3 = [0, 0.13, 0.28];
+const TARGET: V3 = [-0.05, 0.2, 0.62];
 function FitCamera() {
   const { camera, size } = useThree();
   useEffect(() => {
-    const f = Math.max(1, 1.4 / (size.width / size.height));
-    camera.position.set(TARGET[0] + 1.2 * f, TARGET[1] + 0.42 * f, TARGET[2] + 0.62 * f);
+    // Narrow views widen the lens instead of backing up, so the camera stays clear of the racks.
+    const need = Math.max(1, 1.4 / (size.width / size.height));
+    const f = Math.min(need, 1.2);
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.fov = Math.min(60, 34 * (need / f));
+    cam.updateProjectionMatrix();
+    camera.position.set(TARGET[0] + 1.45 * f, TARGET[1] + 0.55 * f, TARGET[2] + 0.75 * f);
     camera.lookAt(TARGET[0], TARGET[1], TARGET[2]);
   }, [camera, size.width, size.height]);
   return null;
@@ -364,7 +373,7 @@ export default function FloorExplorer() {
                 {g.parts.map((p) => {
                   const s = sizes[p.nodes[0]];
                   const n = partCount(p);
-                  const made = g.process !== "Buy";
+                  const made = g.process === "Frame (TETRIX MAX)";
                   return (
                     <button key={p.name} className={`floor-part ${picked?.name === p.name ? "on" : ""}`}
                       onClick={() => setPicked(picked?.name === p.name ? null : p)}>
@@ -377,7 +386,7 @@ export default function FloorExplorer() {
             ))}
           </div>
         )}
-        <div className="exhibit-hint">Drag to turn, scroll to zoom. A recreation from photos, not the original CAD.</div>
+        <div className="exhibit-hint">Drag to turn, scroll to zoom.</div>
       </div>
       {mode === "run" && (
         <div className="exhibit-bar">
@@ -404,7 +413,7 @@ export default function FloorExplorer() {
         </div>
       )}
       {mode === "parts" && (
-        <div className="exhibit-bar"><span className="note">Pick a part to find it on the robot. Parts are grouped by how each would be made; the materials are the recreation's assumptions.</span></div>
+        <div className="exhibit-bar"><span className="note">Pick a part to find it on the robot. Parts are grouped by where they sit on the robot.</span></div>
       )}
     </div>
   );

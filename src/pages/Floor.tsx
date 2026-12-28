@@ -51,13 +51,13 @@ export default function Floor() {
         </div>
       </Block>
 
-      <Block title="3D recreation">
+      <Block title="3D model">
         <Suspense fallback={<div className="stage" style={{ height: "min(64vh, 600px, 100vw)" }} />}>
           <FloorExplorer />
         </Suspense>
         <Note>
-          This model was rebuilt from the photos of the robot, with sizes scaled from its 90 mm wheels. It is a recreation, not an export of the
-          original SolidWorks assembly. The pick-and-place run animates the robot's pick, drive and place steps.
+          The robot is a TETRIX MAX build, so this model uses the kit's own parts at true size, placed to match the photos of the robot.
+          The pick-and-place run animates the robot's pick, drive and place steps.
         </Note>
       </Block>
 

@@ -174,7 +174,7 @@ function Screwdriver({ at, rot }: { at: V3; rot: number }) {
   );
 }
 
-export function Warehouse({ shelfAt }: { shelfAt: V3 }) {
+export function Warehouse({ shelfAt, shelfTop = 120 }: { shelfAt: V3; shelfTop?: number }) {
   const tex = useTextures();
   const floorTex = useMemo(() => { const t = tex.concrete.clone(); t.repeat.set(14, 14); t.needsUpdate = true; return t; }, [tex]);
   return (
@@ -195,11 +195,11 @@ export function Warehouse({ shelfAt }: { shelfAt: V3 }) {
         <meshStandardMaterial map={tex.wall} roughness={0.8} side={THREE.DoubleSide} />
       </mesh>
       <Screwdriver at={[shelfAt[0] + 330, shelfAt[1] + 120, 0]} rot={0.35} />
-      {/* the shelf from the Try it scene: 420 x 300 board on two sides, top at 120 mm */}
+      {/* the shelf: 420 x 300 board on two sides */}
       <group position={shelfAt}>
-        <mesh position={[0, 0, 111]} castShadow receiveShadow><boxGeometry args={[420, 300, 18]} /><meshStandardMaterial map={tex.wood} roughness={0.7} /></mesh>
-        <mesh position={[-201, 0, 51]} castShadow receiveShadow><boxGeometry args={[18, 300, 102]} /><meshStandardMaterial map={tex.wood} roughness={0.7} /></mesh>
-        <mesh position={[201, 0, 51]} castShadow receiveShadow><boxGeometry args={[18, 300, 102]} /><meshStandardMaterial map={tex.wood} roughness={0.7} /></mesh>
+        <mesh position={[0, 0, shelfTop - 9]} castShadow receiveShadow><boxGeometry args={[420, 300, 18]} /><meshStandardMaterial map={tex.wood} roughness={0.7} /></mesh>
+        <mesh position={[-201, 0, (shelfTop - 18) / 2]} castShadow receiveShadow><boxGeometry args={[18, 300, shelfTop - 18]} /><meshStandardMaterial map={tex.wood} roughness={0.7} /></mesh>
+        <mesh position={[201, 0, (shelfTop - 18) / 2]} castShadow receiveShadow><boxGeometry args={[18, 300, shelfTop - 18]} /><meshStandardMaterial map={tex.wood} roughness={0.7} /></mesh>
       </group>
     </group>
   );
