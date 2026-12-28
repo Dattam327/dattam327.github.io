@@ -14,6 +14,7 @@ import PX4 from "./pages/PX4";
 import CanSniffer from "./pages/CanSniffer";
 import Pitstop from "./pages/Pitstop";
 import Floor from "./pages/Floor";
+import Scuttle from "./pages/Scuttle";
 
 const Virion = lazy(() => import("./pages/Virion"));
 const FusionMcp = lazy(() => import("./pages/FusionMcp"));
@@ -59,6 +60,7 @@ export default function App() {
             <Route path="/projects/virion" element={<Virion />} />
             <Route path="/projects/test-bench" element={<TestBench />} />
             <Route path="/projects/floor-robot" element={<Floor />} />
+            <Route path="/projects/scuttle" element={<Scuttle />} />
             <Route path="/projects/px4-test-campaign" element={<PX4 />} />
             <Route path="/projects/fusion-mcp" element={<FusionMcp />} />
             <Route path="/projects/can-sniffer" element={<CanSniffer />} />

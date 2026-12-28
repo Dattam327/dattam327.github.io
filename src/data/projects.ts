@@ -13,6 +13,8 @@ export const PROJECTS: Project[] = [
     line: "An NI CompactDAQ bench in LabVIEW Real-Time that took powertrain subsystem validation from 45 to 15 minutes per run." },
   { slug: "floor-robot", title: "F.L.O.O.R.", kind: "Mobile manipulator, team build",
     line: "A drive base with a two-joint arm and a servo claw that runs a walled course on its own, picks up colored blocks and places them on a shelf. I did the CAD and the code." },
+  { slug: "scuttle", title: "SCUTTLE", kind: "Mobile robot, team build",
+    line: "A mobile robot with an arm that sorts colored cubes onto matching pads. I came up with the concept, built the Node-RED flow and designed the Pi enclosure bracket." },
   { slug: "px4-test-campaign", title: "PX4 test campaign", kind: "Autonomy testing, simulation",
     line: "A written test plan with hard pass/fail limits, run as automated PX4 SITL missions with fault injection and log analysis." },
   { slug: "fusion-mcp", title: "Fusion MCP", kind: "CAD automation software",
