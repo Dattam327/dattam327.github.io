@@ -175,6 +175,8 @@ input[type="range"] { accent-color: var(--navy); width: 100%; }
 .figure { margin: 0; }
 .figure figcaption { font-size: 0.86rem; color: var(--mute); margin-top: 8px; }
 .duo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gut); align-items: start; }
+.duo.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.duo.even img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 
 /* fusion split screen */
 .cad { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
@@ -266,7 +268,7 @@ input[type="range"] { accent-color: var(--navy); width: 100%; }
 .foot a:hover { color: var(--ink); }
 
 @media (max-width: 960px) {
-  .intro, .phead-grid, .block, .split, .duo, .calc, .cad, .flow, .case, .job, .cols { grid-template-columns: minmax(0, 1fr); }
+  .intro, .phead-grid, .block, .split, .duo, .duo.even, .calc, .cad, .flow, .case, .job, .cols { grid-template-columns: minmax(0, 1fr); }
   .intro { gap: 18px; }
   .block > h2 { border-top: 1px solid var(--ink); }
   .block-body { border-top: 0; padding-top: 4px; }
